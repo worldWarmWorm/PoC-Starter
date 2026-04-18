@@ -1,4 +1,4 @@
-.PHONY: init up down restart build it update-models tests optimize restart-optimize
+.PHONY: init up down restart build it update-models tests optimize restart-optimize clean rebuild
 
 init:
 	@echo "🔧 Initializing environment..."
@@ -43,3 +43,13 @@ optimize:
 
 restart-optimize:
 	$(MAKE) restart && $(MAKE) optimize
+
+clean:
+	@echo "🧹 Cleaning project-specific containers, volumes & local images..."
+	@docker compose down --volumes --rmi local --remove-orphans
+	@echo "📦 Removing local code artifacts..."
+	@rm -rf backend frontend/node_modules backend/vendor 2>/dev/null || true
+	@echo "✅ Clean complete. Run 'make init' for a fresh start."
+
+rebuild:
+	$(MAKE) clean && $(MAKE) init
